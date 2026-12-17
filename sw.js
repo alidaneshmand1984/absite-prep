@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scalpeliq-absite-v1.0.0';
+const CACHE_NAME = 'scalpeliq-absite-v1.0.1';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,8 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './icons/icon-152.png',
+  './icons/icon-120.png',
   './icons/favicon-32.png'
 ];
 

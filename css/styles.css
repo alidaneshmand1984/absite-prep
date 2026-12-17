@@ -1916,7 +1916,7 @@ h1, h2, h3, h4, p {
   margin-top: 1px;
 }
 
-.install-steps strong {
+.install-steps li > div > strong {
   font-size: 0.9rem;
   display: block;
 }
@@ -1955,26 +1955,38 @@ h1, h2, h3, h4, p {
 
 .toast-stack {
   position: fixed;
-  bottom: calc(20px + var(--safe-bottom));
-  right: 20px;
+  top: calc(14px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 95;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
   pointer-events: none;
+  width: min(360px, calc(100% - 32px));
 }
 
 .toast {
   background: var(--ink-primary);
   color: var(--ink-inverse);
-  padding: 11px 16px;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.84rem;
   font-weight: 500;
   box-shadow: var(--shadow-md);
   animation: fadeSlideIn 0.2s var(--ease-out);
   pointer-events: auto;
-  max-width: 340px;
+  text-align: center;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Empty State */
@@ -2026,10 +2038,7 @@ h1, h2, h3, h4, p {
   }
 
   .toast-stack {
-    bottom: calc(78px + var(--safe-bottom));
-    left: 16px;
-    right: 16px;
-    align-items: center;
+    top: calc(64px + var(--safe-top));
   }
 }
 

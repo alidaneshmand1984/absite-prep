@@ -175,22 +175,22 @@ export function renderToolsView(container, toolState, onUpdateState) {
             <input id="burn-given" type="number" min="0" max="15000" step="100" value="${preFluid}" class="text-input mono">
           </div>
         </div>
-        <div class="calc-result-box">
+        <div class="calc-result-box" id="burn-results-box">
           <div>
             <div class="calc-stat-label">Total 24h LR</div>
-            <div class="calc-stat-val">${total24.toLocaleString()} mL</div>
+            <div class="calc-stat-val" id="burn-out-total">${total24.toLocaleString()} mL</div>
           </div>
           <div>
-            <div class="calc-stat-label">Next ${hrsLeftFirst8}h Rate (First 8h)</div>
-            <div class="calc-stat-val">${rateFirst8.toLocaleString()} mL/hr</div>
+            <div class="calc-stat-label" id="burn-out-8h-label">Next ${hrsLeftFirst8}h Rate (First 8h)</div>
+            <div class="calc-stat-val" id="burn-out-8h">${rateFirst8.toLocaleString()} mL/hr</div>
           </div>
           <div>
             <div class="calc-stat-label">Hours 8–24 Rate</div>
-            <div class="calc-stat-val">${rateNext16.toLocaleString()} mL/hr</div>
+            <div class="calc-stat-val" id="burn-out-16h">${rateNext16.toLocaleString()} mL/hr</div>
           </div>
           <div>
             <div class="calc-stat-label">Titrate to UOP</div>
-            <div class="calc-stat-val" style="font-size:0.9rem;">${uopTarget}</div>
+            <div class="calc-stat-val" id="burn-out-uop" style="font-size:0.9rem;">${uopTarget}</div>
           </div>
         </div>
       </section>
@@ -306,19 +306,51 @@ export function renderToolsView(container, toolState, onUpdateState) {
     </section>
   `;
 
-  // Bind calculator listeners
-  const bindVal = (id, key, numeric = true) => {
+  // Live in-place burn calculator updates (no DOM re-render -> never swallows clicks on other buttons)
+  const recalcBurnInPlace = () => {
+    const bType = container.querySelector('#burn-type')?.value || 'adult';
+    const bWt = Math.max(1, Number(container.querySelector('#burn-weight')?.value) || 80);
+    const bTbsa = Math.min(100, Math.max(1, Number(container.querySelector('#burn-tbsa')?.value) || 35));
+    const bHrs = Math.min(7.5, Math.max(0, Number(container.querySelector('#burn-hours')?.value) || 0));
+    const bGiven = Math.max(0, Number(container.querySelector('#burn-given')?.value) || 0);
+
+    toolState.burnType = bType;
+    toolState.burnWeight = bWt;
+    toolState.burnTbsa = bTbsa;
+    toolState.burnHours = bHrs;
+    toolState.burnGiven = bGiven;
+
+    const m = bType === 'aba' ? 2 : bType === 'peds' ? 3 : 4;
+    const tot = Math.round(m * bWt * bTbsa);
+    const rem8 = Math.max(0, Math.round(tot / 2) - bGiven);
+    const hLeft = Math.max(0.5, 8 - bHrs);
+    const r8 = Math.round(rem8 / hLeft);
+    const r16 = Math.round((tot / 2) / 16);
+    const uop =
+      bType === 'electrical'
+        ? `${Math.round(bWt * 1.0)}–${Math.round(bWt * 1.5)} mL/hr (1–1.5 mL/kg/hr)`
+        : bType === 'peds'
+          ? `${Math.round(bWt * 1.0)} mL/hr (1 mL/kg/hr)`
+          : `${Math.round(bWt * 0.5)} mL/hr (0.5 mL/kg/hr)`;
+
+    const elTot = container.querySelector('#burn-out-total');
+    const elLbl = container.querySelector('#burn-out-8h-label');
+    const elR8 = container.querySelector('#burn-out-8h');
+    const elR16 = container.querySelector('#burn-out-16h');
+    const elUop = container.querySelector('#burn-out-uop');
+    if (elTot) elTot.textContent = `${tot.toLocaleString()} mL`;
+    if (elLbl) elLbl.textContent = `Next ${hLeft}h Rate (First 8h)`;
+    if (elR8) elR8.textContent = `${r8.toLocaleString()} mL/hr`;
+    if (elR16) elR16.textContent = `${r16.toLocaleString()} mL/hr`;
+    if (elUop) elUop.textContent = uop;
+  };
+
+  ['burn-type', 'burn-weight', 'burn-tbsa', 'burn-hours', 'burn-given'].forEach((id) => {
     const el = container.querySelector(`#${id}`);
     if (!el) return;
-    el.addEventListener('change', () => {
-      onUpdateState({ [key]: numeric ? Number(el.value) : el.value });
-    });
-  };
-  bindVal('burn-type', 'burnType', false);
-  bindVal('burn-weight', 'burnWeight', true);
-  bindVal('burn-tbsa', 'burnTbsa', true);
-  bindVal('burn-hours', 'burnHours', true);
-  bindVal('burn-given', 'burnGiven', true);
+    el.addEventListener('input', recalcBurnInPlace);
+    el.addEventListener('change', recalcBurnInPlace);
+  });
 
   ['bili', 'alb', 'inr', 'ascites', 'enceph'].forEach((field) => {
     const el = container.querySelector(`#cp-${field}`);

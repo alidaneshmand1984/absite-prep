@@ -469,7 +469,7 @@ function renderHomeView() {
                 <div class="forecast-col" title="${f.dateKey}: ${f.count} due">
                   <span class="forecast-count">${f.count > 0 ? f.count : ''}</span>
                   <div class="forecast-bar ${cls}" style="height:${hPct}%;"></div>
-                  <span class="forecast-day">${i % 2 === 0 ? f.label.slice(0, 2) : ''}</span>
+                  <span class="forecast-day">${i === 0 ? 'Now' : (i % 2 === 0 ? f.label.slice(0, 2) : '')}</span>
                 </div>
               `;
             }).join('')}
@@ -1252,8 +1252,8 @@ function renderReviewStage(host) {
   const filterBarHTML = isOR ? `
     <div class="surface" style="padding:13px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
-        <select id="or-domain-select" class="select-input" style="max-width:250px;min-height:38px;">
-          <option value="all" ${orFilterDomain === 'all' ? 'selected' : ''}>All 10 SCORE Domains (50 cards)</option>
+        <select id="or-domain-select" class="select-input" style="max-width:285px;min-height:38px;">
+          <option value="all" ${orFilterDomain === 'all' ? 'selected' : ''}>All 10 Domains (50 cards)</option>
           ${DOMAINS.map((d) => `<option value="${d.id}" ${orFilterDomain === d.id ? 'selected' : ''}>${esc(d.short)} (5 cards)</option>`).join('')}
         </select>
         <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--ink-secondary);cursor:pointer;">
@@ -1540,25 +1540,6 @@ function applySRSGradeAndAdvance(grade, host) {
 }
 
 function renderDeckBrowser(host) {
-  const qLower = browseQuery.trim().toLowerCase();
-  const filtered = ALL_ITEMS.filter((it) => {
-    const rec = state.srs[it.id];
-    if (browseFilter === 'due' && !isItemDue(state, it.id)) return false;
-    if (browseFilter === 'new' && rec && rec.state !== 'new') return false;
-    if (browseFilter === 'learning' && (!rec || rec.state !== 'learning')) return false;
-    if (browseFilter === 'mastered' && (!rec || rec.state !== 'mastered')) return false;
-    if (browseFilter === 'leech' && !isLeech(state, it.id)) return false;
-    if (browseFilter === 'bookmarked' && !state.bookmarks.includes(it.id)) return false;
-
-    if (qLower) {
-      const hay = it.kind === 'question'
-        ? `${it.subtopic} ${it.stem} ${it.bottomLine} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase()
-        : `${it.tag} ${it.front} ${it.back} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase();
-      if (!hay.includes(qLower)) return false;
-    }
-    return true;
-  });
-
   host.innerHTML = `
     <div class="browser-controls">
       <input type="search" id="browse-search" class="text-input" placeholder="Search ABSITE topics (e.g., Parkland, Z0011, Hinchey, TEG, Whipple)..." value="${esc(browseQuery)}">
@@ -1572,13 +1553,37 @@ function renderDeckBrowser(host) {
         <option value="bookmarked" ${browseFilter === 'bookmarked' ? 'selected' : ''}>Bookmarked</option>
       </select>
     </div>
+    <div id="deck-count-line" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;"></div>
+    <div id="deck-item-list" class="deck-item-list"></div>
+  `;
 
-    <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;">
-      Showing <strong>${filtered.length}</strong> items · Tap any card or vignette to review immediately.
-    </div>
+  const updateList = () => {
+    const qLower = browseQuery.trim().toLowerCase();
+    const filtered = ALL_ITEMS.filter((it) => {
+      const rec = state.srs[it.id];
+      if (browseFilter === 'due' && !isItemDue(state, it.id)) return false;
+      if (browseFilter === 'new' && rec && rec.state !== 'new') return false;
+      if (browseFilter === 'learning' && (!rec || rec.state !== 'learning')) return false;
+      if (browseFilter === 'mastered' && (!rec || rec.state !== 'mastered')) return false;
+      if (browseFilter === 'leech' && !isLeech(state, it.id)) return false;
+      if (browseFilter === 'bookmarked' && !state.bookmarks.includes(it.id)) return false;
 
-    <div class="deck-item-list">
-      ${filtered.length === 0
+      if (qLower) {
+        const hay = it.kind === 'question'
+          ? `${it.subtopic} ${it.stem} ${it.bottomLine} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase()
+          : `${it.tag} ${it.front} ${it.back} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+
+    const countEl = host.querySelector('#deck-count-line');
+    const listEl = host.querySelector('#deck-item-list');
+    if (countEl) {
+      countEl.innerHTML = `Showing <strong>${filtered.length}</strong> items · Tap any card or vignette to review immediately.`;
+    }
+    if (listEl) {
+      listEl.innerHTML = filtered.length === 0
         ? `<div class="surface empty-state"><h3>No Matching Items</h3><p>Adjust your search keyword or status filter.</p></div>`
         : filtered.map((it) => {
             const rec = state.srs[it.id];
@@ -1607,30 +1612,26 @@ function renderDeckBrowser(host) {
                 <div style="flex-shrink:0;">${statusTag}</div>
               </div>
             `;
-          }).join('')
-      }
-    </div>
-  `;
+          }).join('');
+
+      listEl.querySelectorAll('[data-open-item]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const it = ITEM_MAP[row.dataset.openItem];
+          if (it) navigate('cards', { startItem: it });
+        });
+      });
+    }
+  };
+
+  updateList();
 
   host.querySelector('#browse-search')?.addEventListener('input', (e) => {
     browseQuery = e.target.value;
-    renderDeckBrowser(host);
-    // Keep search input focus
-    const el = host.querySelector('#browse-search');
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
+    updateList();
   });
   host.querySelector('#browse-filter')?.addEventListener('change', (e) => {
     browseFilter = e.target.value;
-    renderDeckBrowser(host);
-  });
-  host.querySelectorAll('[data-open-item]').forEach((row) => {
-    row.addEventListener('click', () => {
-      const it = ITEM_MAP[row.dataset.openItem];
-      if (it) navigate('cards', { startItem: it });
-    });
+    updateList();
   });
 }
 
