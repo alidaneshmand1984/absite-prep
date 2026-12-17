@@ -1,0 +1,61 @@
+{
+  "name": "ScalpelIQ — ABSITE General Surgery Prep",
+  "short_name": "ScalpelIQ",
+  "description": "High-yield General Surgery ABSITE preparation with clinical vignette quizzes, SM-2 spaced repetition, rapid-fire OR flashcards, and iPhone study reminders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F8F6",
+  "theme_color": "#0D6E6E",
+  "categories": ["education", "medical", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Due Spaced Reviews",
+      "short_name": "Due Queue",
+      "description": "Jump straight into today's SM-2 spaced repetition queue",
+      "url": "./?tab=review",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Timed ABSITE Quiz",
+      "short_name": "ABSITE Quiz",
+      "description": "Start a timed clinical vignette block",
+      "url": "./?tab=quiz",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "OR Rapid-Fire Cards",
+      "short_name": "Flashcards",
+      "description": "Quick pimping & buzzword active recall cards",
+      "url": "./?tab=cards",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
