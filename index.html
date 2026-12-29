@@ -211,6 +211,25 @@
     </div>
   </div>
 
+  <!-- Clinical Visual Lightbox Modal (Zoom Anatomy & Radiology Plates) -->
+  <div class="modal-backdrop" id="visual-lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-sheet">
+      <div class="lightbox-header">
+        <div>
+          <div class="lightbox-title" id="lightbox-title">Clinical Visual</div>
+          <div class="lightbox-caption" id="lightbox-caption"></div>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" class="visual-ctrl-btn" id="btn-lightbox-labels" hidden>Labels: On</button>
+          <button type="button" class="icon-btn lightbox-close" id="btn-close-lightbox" aria-label="Close zoomed visual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 

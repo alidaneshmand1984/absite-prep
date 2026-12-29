@@ -17,10 +17,10 @@ An interactive, offline-first Progressive Web App (PWA) for General Surgery resi
 
 ## Core Features
 
-- **SCORE-Aligned Clinical Vignette Bank (60 Questions):** Covers all 10 ABSITE domains (Trauma & SCC, Foregut & Small Bowel, Colorectal & Anorectal, HPB, Endocrine, Breast/Melanoma/Sarcoma, Vascular, Hernia & Soft Tissue, Pediatric & Thoracic, Perioperative/Fluids/Biostatistics) with realistic vitals/labs, NBME-style distractor strikethrough, option-by-option rationales, ABSITE bottom lines, and high-yield clinical pearls.
-- **Timed ABSITE & Tutor Quiz Modes:** Practice at realistic exam pace (72 sec/question) with question flagging, navigator grid, SCORE domain breakdown, estimated percentile band, and 1-click **"Queue Missed in Spaced Repetition"**.
+- **SCORE-Aligned Clinical Vignette Bank (84 Questions, including 24 Interactive Anatomy & Radiology Visuals):** Covers all 10 ABSITE domains with realistic vitals/labs, NBME-style distractor strikethrough, option-by-option rationales, ABSITE bottom lines, and high-yield clinical pearls. Visual vignettes pair unlabeled exam-mode surgical anatomy & PACS radiology plates (CT, CTA, CXR, AXR, UGI, Barium) with fullscreen zoom and toggleable post-answer landmark overlays.
+- **Timed ABSITE & Tutor Quiz Modes:** Practice at realistic exam pace (72 sec/question) with domain, PGY, and Anatomy/Radiology Visual filters, question flagging, navigator grid, SCORE breakdown, estimated percentile band, and 1-click **"Queue Missed in Spaced Repetition"**.
 - **True SM-2 Spaced Repetition Engine:** 4-grade recall (`Again`, `Hard`, `Good`, `Easy`) with live interval previews, automatic ease-factor tuning, intraday re-queuing on lapses, 14-day workload forecast, daily streak tracking, and automatic **Weak-Spot (Leech)** detection for items missed ≥3 times.
-- **OR Rapid-Fire Pimping Flashcards (50 Cards):** High-yield surgical margins, nerve injuries, staging cutoffs, and board buzzwords built for 2-minute sprints between cases.
+- **OR Rapid-Fire Pimping Flashcards (70 Cards):** High-yield surgical margins, nerve injuries, radiologic signs, vascular variants, staging cutoffs, and board buzzwords built for 2-minute sprints between cases.
 - **Multi-Layer iPhone Study Reminders:**
   - Customizable multi-slot daily schedules (Pre-Rounds, Between-Cases, Evening Review) with day-of-week toggles.
   - Web Notifications API + Home Screen App Icon Badges (`navigator.setAppBadge`) when installed as an iOS PWA.

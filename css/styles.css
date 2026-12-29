@@ -1989,6 +1989,177 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* ==========================================================================
+   CLINICAL VISUAL EXHIBITS (ANATOMY & RADIOLOGY PLATES + LIGHTBOX)
+   ========================================================================== */
+
+.visual-exhibit {
+  margin: 0 0 18px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #080D13;
+  box-shadow: var(--shadow-sm);
+}
+
+.visual-exhibit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  background: #0F1722;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  flex-wrap: wrap;
+}
+
+.visual-modality {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #CBD5E1;
+}
+
+.visual-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.visual-exam-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #94A3B8;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.visual-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.75);
+  color: #E2E8F0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.visual-ctrl-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: #38BDF8;
+}
+
+.visual-ctrl-btn.active {
+  background: rgba(13, 148, 136, 0.32);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
+}
+
+.visual-canvas {
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  background: #06090E;
+  transition: opacity 0.15s;
+}
+
+.visual-canvas:hover {
+  opacity: 0.96;
+}
+
+.visual-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 340;
+}
+
+.visual-caption {
+  padding: 8px 13px;
+  font-size: 0.77rem;
+  color: #94A3B8;
+  background: #0C131C;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  line-height: 1.4;
+}
+
+/* Fullscreen Darkroom Lightbox */
+.lightbox-sheet {
+  width: min(860px, 100%);
+  max-height: 92dvh;
+  background: #0B1118;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #101824;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.lightbox-title {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #F8FAFC;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lightbox-caption {
+  font-size: 0.78rem;
+  color: #94A3B8;
+  margin-top: 2px;
+}
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lightbox-close {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #E2E8F0;
+}
+
+.lightbox-close:hover {
+  background: rgba(51, 65, 85, 0.95);
+  color: #FFFFFF;
+}
+
+.lightbox-stage {
+  padding: 12px;
+  background: #06090E;
+  overflow: auto;
+}
+
+.lightbox-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;

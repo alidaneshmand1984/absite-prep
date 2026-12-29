@@ -5,7 +5,9 @@
 import { DOMAINS, DOMAIN_MAP } from './domains.js';
 import { QUESTIONS_PART_1 } from './questions-part1.js';
 import { QUESTIONS_PART_2 } from './questions-part2.js';
+import { QUESTIONS_ANATOMY_RADIOLOGY } from './questions-anatomy-radiology.js';
 import { FLASHCARDS } from './flashcards.js';
+import { getVisualPlate, renderVisualCardHTML } from './visuals.js';
 import {
   loadState,
   saveState,
@@ -41,10 +43,16 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const DAY_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Normalize unified study items (Questions + Flashcards)
-const QUESTIONS = [...QUESTIONS_PART_1, ...QUESTIONS_PART_2].map((q) => ({
+const QUESTIONS = [
+  ...QUESTIONS_PART_1,
+  ...QUESTIONS_PART_2,
+  ...QUESTIONS_ANATOMY_RADIOLOGY
+].map((q) => ({
   ...q,
   kind: 'question'
 }));
+
+const VISUAL_QUESTIONS = QUESTIONS.filter((q) => Boolean(q.visualId));
 
 const CARDS = FLASHCARDS.map((c) => ({
   ...c,
@@ -64,18 +72,22 @@ let quizBuilder = {
   domains: DOMAINS.map((d) => d.id),
   level: 'All',
   status: 'all', // 'all' | 'unseen' | 'due' | 'bookmarked'
+  visualFilter: 'all', // 'all' | 'visual' | 'anatomy' | 'radiology'
   count: 10
 };
 
-let activeQuiz = null; // { mode, questions, index, answers, struck, flagged, sm2Rated, showNav, startedAt, timeLeftSec, timerId, finished, reviewIndex }
+let activeQuiz = null; // { mode, questions, index, answers, struck, flagged, sm2Rated, showNav, startedAt, timeLeftSec, timerId, finished, reviewIndex, visualLabels }
 
 // Spaced Review & Flashcard Studio State
 let cardsSubtab = 'due'; // 'due' | 'or' | 'browse'
-let reviewSession = null; // { queue, index, revealed, selectedChoice, struck, ratedCount, againCount, label }
+let reviewSession = null; // { queue, index, revealed, selectedChoice, struck, ratedCount, againCount, label, showVisualLabels }
 let orFilterDomain = 'all';
 let orDueOnly = false;
 let browseQuery = '';
-let browseFilter = 'all'; // 'all' | 'due' | 'new' | 'learning' | 'mastered' | 'leech' | 'bookmarked'
+let browseFilter = 'all'; // 'all' | 'visual' | 'anatomy' | 'radiology' | 'due' | 'new' | 'learning' | 'mastered' | 'leech' | 'bookmarked'
+
+// Lightbox State
+let lightboxState = { plateId: null, showLabels: false, canToggleLabels: false, onSyncLabels: null };
 
 // Surgical Tools State
 let toolState = {
@@ -93,6 +105,7 @@ let toolState = {
 const viewContainer = document.getElementById('view-container');
 const topBarTitle = document.getElementById('top-bar-title');
 const installModal = document.getElementById('install-modal');
+const visualLightbox = document.getElementById('visual-lightbox');
 const toastStack = document.getElementById('toast-stack');
 const reminderBanner = document.getElementById('reminder-banner');
 
@@ -221,6 +234,7 @@ function navigate(tab, opts = {}) {
       struck: new Set(),
       ratedCount: 0,
       againCount: 0,
+      showVisualLabels: true,
       label: 'Targeted Item Review'
     };
   }
@@ -230,12 +244,24 @@ function navigate(tab, opts = {}) {
       domains: DOMAINS.map((d) => d.id),
       level: state.settings.pgyLevel || 'All',
       status: 'all',
+      visualFilter: 'all',
       count: opts.quickTimed
+    });
+  }
+  if (tab === 'quiz' && opts.visualOnly) {
+    launchQuiz({
+      mode: 'tutor',
+      domains: DOMAINS.map((d) => d.id),
+      level: 'All',
+      status: 'all',
+      visualFilter: opts.visualOnly === true ? 'visual' : opts.visualOnly,
+      count: 10
     });
   }
   if (tab === 'quiz' && opts.domainId) {
     quizBuilder.domains = [opts.domainId];
     quizBuilder.status = 'all';
+    quizBuilder.visualFilter = 'all';
     activeQuiz = null;
   }
 
@@ -364,7 +390,7 @@ function renderHomeView() {
       <div class="metric-cell">
         <div class="metric-label">Bank Coverage</div>
         <div class="metric-val">${stats.seenCount}<span style="font-size:0.85rem;color:var(--ink-muted);">/${stats.totalItems}</span></div>
-        <div class="metric-hint">60 vignettes · 50 OR cards</div>
+        <div class="metric-hint">${QUESTIONS.length} vignettes · ${CARDS.length} OR cards</div>
       </div>
       <div class="metric-cell">
         <div class="metric-label">Mastered (≥21d)</div>
@@ -376,10 +402,10 @@ function renderHomeView() {
         <div class="metric-val">${stats.accuracy !== null ? `${stats.accuracy}%` : '—'}</div>
         <div class="metric-hint">${stats.accuracy !== null ? estimatePercentile(stats.accuracy).split(' ')[0] + ' est.' : 'Answer items to track'}</div>
       </div>
-      <div class="metric-cell">
+      <div class="metric-cell" ${stats.leechCount > 0 ? 'id="metric-leech-jump" style="cursor:pointer;"' : ''}>
         <div class="metric-label">Weak Spots (Leeches)</div>
         <div class="metric-val" style="${stats.leechCount > 0 ? 'color:var(--crimson);' : ''}">${stats.leechCount}</div>
-        <div class="metric-hint">${stats.leechCount > 0 ? 'Missed ≥3 times' : 'None flagged'}</div>
+        <div class="metric-hint">${stats.leechCount > 0 ? 'Tap to drill ≥3 lapses' : 'None flagged'}</div>
       </div>
     </section>
 
@@ -389,10 +415,19 @@ function renderHomeView() {
       <span>Pick a focused sprint between cases</span>
     </div>
     <section class="action-list">
+      <button class="action-tile" id="tile-visual-drill">
+        <div class="action-tile-top">
+          <span class="tag tag-teal">Anatomy &amp; Imaging</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">${VISUAL_QUESTIONS.length} Plates</span>
+        </div>
+        <div class="action-tile-title">Anatomy &amp; Radiology Visuals</div>
+        <div class="action-tile-desc">Unlabeled surgical anatomy &amp; CT/CXR/AXR exam plates with zoom and post-answer landmark overlays.</div>
+      </button>
+
       <button class="action-tile" id="tile-timed-quiz">
         <div class="action-tile-top">
-          <span class="tag tag-teal">72s / Question</span>
-          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">60 Qs</span>
+          <span class="tag">72s / Question</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">${QUESTIONS.length} Qs</span>
         </div>
         <div class="action-tile-title">ABSITE Exam Simulator</div>
         <div class="action-tile-desc">Timed or Tutor blocks with NBME-style distractor strikethrough, flagging, and SCORE breakdown.</div>
@@ -401,19 +436,10 @@ function renderHomeView() {
       <button class="action-tile" id="tile-or-cards">
         <div class="action-tile-top">
           <span class="tag tag-amber">2-Min Sprint</span>
-          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">50 Cards</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">${CARDS.length} Cards</span>
         </div>
         <div class="action-tile-title">OR Rapid-Fire Pimping</div>
-        <div class="action-tile-desc">Active-recall buzzwords, margins, nerve injuries, and staging thresholds built for elevator gaps.</div>
-      </button>
-
-      <button class="action-tile" id="tile-leech-drill">
-        <div class="action-tile-top">
-          <span class="tag ${stats.leechCount > 0 ? 'tag-crimson' : ''}">Targeted Repair</span>
-          <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">${stats.leechCount > 0 ? `${stats.leechCount} flagged` : 'Reminders'}</span>
-        </div>
-        <div class="action-tile-title">${stats.leechCount > 0 ? 'Drill Weak Spots' : 'Configure iPhone Reminders'}</div>
-        <div class="action-tile-desc">${stats.leechCount > 0 ? 'Re-test cards lapsed ≥3 times until they stick in long-term memory.' : 'Set daily pre-rounds & evening alerts plus native Apple Calendar (.ics) reminders.'}</div>
+        <div class="action-tile-desc">Active-recall buzzwords, margins, nerve injuries, radiologic signs, and staging cutoffs.</div>
       </button>
     </section>
 
@@ -511,17 +537,16 @@ function renderHomeView() {
   viewContainer.querySelector('#home-btn-timed')?.addEventListener('click', () => {
     navigate('quiz', { quickTimed: 10 });
   });
+  viewContainer.querySelector('#tile-visual-drill')?.addEventListener('click', () => {
+    navigate('quiz', { visualOnly: 'visual' });
+  });
   viewContainer.querySelector('#tile-timed-quiz')?.addEventListener('click', () => navigate('quiz'));
   viewContainer.querySelector('#tile-or-cards')?.addEventListener('click', () => {
     cardsSubtab = 'or';
     navigate('cards');
   });
-  viewContainer.querySelector('#tile-leech-drill')?.addEventListener('click', () => {
-    if (stats.leechCount > 0) {
-      navigate('cards', { startLeeches: true });
-    } else {
-      navigate('plan');
-    }
+  viewContainer.querySelector('#metric-leech-jump')?.addEventListener('click', () => {
+    navigate('cards', { startLeeches: true });
   });
   viewContainer.querySelectorAll('[data-domain-jump]').forEach((el) => {
     el.addEventListener('click', () => navigate('quiz', { domainId: el.dataset.domainJump }));
@@ -537,6 +562,9 @@ function getFilteredQuestions(cfg) {
   return QUESTIONS.filter((q) => {
     if (!cfg.domains.includes(q.domain)) return false;
     if (cfg.level !== 'All' && q.level !== cfg.level) return false;
+    if (cfg.visualFilter === 'visual' && !q.visualId) return false;
+    if (cfg.visualFilter === 'anatomy' && q.visualCategory !== 'anatomy') return false;
+    if (cfg.visualFilter === 'radiology' && q.visualCategory !== 'radiology') return false;
     const rec = state.srs[q.id];
     if (cfg.status === 'unseen') return !rec || rec.state === 'new';
     if (cfg.status === 'due') return Boolean(rec && (rec.dueAt <= now || rec.lastGrade === 1 || rec.lapses > 0));
@@ -571,13 +599,15 @@ function launchQuiz(cfg) {
     struck: {},       // qIndex -> Set of choiceIndices
     flagged: new Set(),
     sm2Rated: {},     // qIndex -> grade
+    visualLabels: {}, // qIndex -> boolean (defaults to true once answered)
     showNav: false,
     startedAt: Date.now(),
     elapsedSec: 0,
     timeLeftSec: cfg.mode === 'timed' ? picked.length * 72 : 0,
     timerId: null,
     finished: false,
-    reviewIndex: null
+    reviewIndex: null,
+    reportLabelsOn: true
   };
 
   startQuizTimer();
@@ -620,8 +650,6 @@ function finishActiveQuiz() {
     activeQuiz.timerId = null;
   }
 
-  // Record SM-2 for any answered items in Tutor mode not yet manually rated,
-  // and record baseline SRS for Timed mode answers too (so bank coverage & accuracy stay accurate!)
   let correctCount = 0;
   activeQuiz.questions.forEach((q, idx) => {
     const ans = activeQuiz.answers[idx];
@@ -667,13 +695,15 @@ function renderQuizView() {
 
 function renderQuizBuilder() {
   const matching = getFilteredQuestions(quizBuilder);
+  const anatCount = QUESTIONS.filter((q) => q.visualCategory === 'anatomy').length;
+  const radCount = QUESTIONS.filter((q) => q.visualCategory === 'radiology').length;
 
   viewContainer.innerHTML = `
     <div class="page-header">
       <div>
         <div class="eyebrow">ABSITE Clinical Vignette Bank</div>
         <h1 class="page-title">Build a Quiz Block</h1>
-        <p class="page-lead">60 SCORE-aligned General Surgery clinical scenarios with option-by-option rationales and direct SM-2 spaced repetition integration.</p>
+        <p class="page-lead">${QUESTIONS.length} SCORE-aligned General Surgery vignettes — including ${VISUAL_QUESTIONS.length} interactive Anatomy &amp; Radiology visual plates with post-answer landmark overlays.</p>
       </div>
     </div>
 
@@ -698,6 +728,16 @@ function renderQuizBuilder() {
               </button>
             `;
           }).join('')}
+        </div>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-hairline);">
+          <span class="form-label" style="display:block;margin-bottom:8px;">Case Format &amp; Visual Exhibits</span>
+          <div class="domain-chips" style="margin-top:0;">
+            <button class="chip ${quizBuilder.visualFilter === 'all' ? 'selected' : ''}" data-qb-vfilter="all">All Cases <span class="chip-count">${QUESTIONS.length}</span></button>
+            <button class="chip ${quizBuilder.visualFilter === 'visual' ? 'selected' : ''}" data-qb-vfilter="visual">All Visual Plates <span class="chip-count">${VISUAL_QUESTIONS.length}</span></button>
+            <button class="chip ${quizBuilder.visualFilter === 'anatomy' ? 'selected' : ''}" data-qb-vfilter="anatomy">Surgical Anatomy <span class="chip-count">${anatCount}</span></button>
+            <button class="chip ${quizBuilder.visualFilter === 'radiology' ? 'selected' : ''}" data-qb-vfilter="radiology">Radiology / PACS <span class="chip-count">${radCount}</span></button>
+          </div>
         </div>
       </section>
 
@@ -766,6 +806,12 @@ function renderQuizBuilder() {
       renderQuizBuilder();
     });
   });
+  viewContainer.querySelectorAll('[data-qb-vfilter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      quizBuilder.visualFilter = btn.dataset.qbVfilter;
+      renderQuizBuilder();
+    });
+  });
   viewContainer.querySelector('#qb-select-all')?.addEventListener('click', () => {
     quizBuilder.domains = DOMAINS.map((d) => d.id);
     renderQuizBuilder();
@@ -802,6 +848,7 @@ function renderActiveQuestion() {
   const chosen = activeQuiz.answers[qIdx];
   const isAnswered = chosen !== undefined;
   const showExplanation = activeQuiz.mode === 'tutor' && isAnswered;
+  const showLabels = showExplanation && activeQuiz.visualLabels[qIdx] !== false;
   const struckSet = activeQuiz.struck[qIdx] || new Set();
   const isFlagged = activeQuiz.flagged.has(qIdx);
   const isBookmarked = state.bookmarks.includes(q.id);
@@ -855,6 +902,7 @@ function renderActiveQuestion() {
       <div class="vignette-meta">
         <div class="vignette-tags">
           <span class="tag tag-teal">${esc(dom?.short || q.domain)}</span>
+          ${q.visualCategory ? `<span class="tag tag-amber">${q.visualCategory === 'anatomy' ? 'Anatomy Plate' : 'Radiology Plate'}</span>` : ''}
           <span class="tag">${esc(q.subtopic)}</span>
           <span class="tag">${esc(q.level)}</span>
         </div>
@@ -873,6 +921,8 @@ function renderActiveQuestion() {
           ${q.vitals.map((v) => `<span class="vital-chip ${v.abnormal ? 'abnormal' : ''}">${esc(v.label)}</span>`).join('')}
         </div>
       ` : ''}
+
+      ${q.visualId ? renderVisualCardHTML(q.visualId, { showLabels, canToggleLabels: showExplanation }) : ''}
 
       <div class="vignette-stem">
         ${esc(q.stem)}
@@ -954,6 +1004,16 @@ function renderActiveQuestion() {
       }
     </div>
   `;
+
+  // Bind visual exhibit controls (zoom + label toggle)
+  bindVisualExhibits(viewContainer, {
+    showLabels,
+    canToggleLabels: showExplanation,
+    onToggleLabels: (nextVal) => {
+      activeQuiz.visualLabels[qIdx] = nextVal;
+      renderActiveQuestion();
+    }
+  });
 
   // Bind question interactions
   viewContainer.querySelector('#q-toggle-nav')?.addEventListener('click', () => {
@@ -1050,6 +1110,7 @@ function renderQuizReport() {
 
   const reviewedQ = reviewIndex !== null ? questions[reviewIndex] : null;
   const reviewedAns = reviewIndex !== null ? answers[reviewIndex] : undefined;
+  const reportLabelsOn = activeQuiz.reportLabelsOn !== false;
 
   viewContainer.innerHTML = `
     <div class="page-header">
@@ -1085,7 +1146,7 @@ function renderQuizReport() {
 
       <section class="surface surface-pad">
         <h2 style="font-size:1rem;margin-bottom:12px;">Item-by-Item Review</h2>
-        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px;">Tap any question number below to read the full ABSITE explanation and distractors.</p>
+        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px;">Tap any question number below to read the full ABSITE explanation and annotated visual exhibit.</p>
         <div class="q-nav-grid">
           ${questions.map((q, idx) => {
             const ok = answers[idx] === q.correctIndex;
@@ -1101,12 +1162,14 @@ function renderQuizReport() {
           <div class="vignette-tags">
             <span class="tag tag-teal">Q ${reviewIndex + 1}</span>
             <span class="tag">${esc(DOMAIN_MAP[reviewedQ.domain]?.short)}</span>
+            ${reviewedQ.visualCategory ? `<span class="tag tag-amber">${reviewedQ.visualCategory === 'anatomy' ? 'Anatomy Plate' : 'Radiology Plate'}</span>` : ''}
             <span class="tag">${esc(reviewedQ.subtopic)}</span>
           </div>
           <span class="tag ${reviewedAns === reviewedQ.correctIndex ? 'tag-vital' : 'tag-crimson'}">
             ${reviewedAns === reviewedQ.correctIndex ? 'Answered Correctly' : reviewedAns === undefined ? 'Unanswered' : `You chose ${LETTERS[reviewedAns]} · Correct: ${LETTERS[reviewedQ.correctIndex]}`}
           </span>
         </div>
+        ${reviewedQ.visualId ? renderVisualCardHTML(reviewedQ.visualId, { showLabels: reportLabelsOn, canToggleLabels: true }) : ''}
         <div class="vignette-stem">
           ${esc(reviewedQ.stem)}
           <span class="vignette-question">${esc(reviewedQ.question)}</span>
@@ -1132,6 +1195,17 @@ function renderQuizReport() {
     ` : ''}
   `;
 
+  if (reviewedQ?.visualId) {
+    bindVisualExhibits(viewContainer, {
+      showLabels: reportLabelsOn,
+      canToggleLabels: true,
+      onToggleLabels: (nextVal) => {
+        activeQuiz.reportLabelsOn = nextVal;
+        renderQuizReport();
+      }
+    });
+  }
+
   viewContainer.querySelector('#rep-new-quiz')?.addEventListener('click', () => {
     activeQuiz = null;
     renderQuizView();
@@ -1146,6 +1220,7 @@ function renderQuizReport() {
   viewContainer.querySelectorAll('[data-rep-q]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeQuiz.reviewIndex = Number(btn.dataset.repQ);
+      activeQuiz.reportLabelsOn = true;
       renderQuizReport();
     });
   });
@@ -1165,6 +1240,7 @@ function startDueReviewSession(includeNew = true) {
     struck: new Set(),
     ratedCount: 0,
     againCount: 0,
+    showVisualLabels: true,
     label: 'Daily SM-2 Spaced Review'
   };
 }
@@ -1179,6 +1255,7 @@ function startLeechDrillSession() {
     struck: new Set(),
     ratedCount: 0,
     againCount: 0,
+    showVisualLabels: true,
     label: 'Weak-Spot (Leech) Repair Drill'
   };
 }
@@ -1200,6 +1277,7 @@ function startORFlashcardSession() {
     struck: new Set(),
     ratedCount: 0,
     againCount: 0,
+    showVisualLabels: true,
     label: orFilterDomain === 'all' ? 'OR Rapid-Fire Pimping Deck' : `OR Cards · ${DOMAIN_MAP[orFilterDomain]?.short}`
   };
 }
@@ -1215,7 +1293,7 @@ function renderCardsView() {
       </div>
       <div class="segmented" role="tablist">
         <button class="seg-btn ${cardsSubtab === 'due' ? 'active' : ''}" data-csub="due">Due Queue (${stats.dueCount})</button>
-        <button class="seg-btn ${cardsSubtab === 'or' ? 'active' : ''}" data-csub="or">OR Cards (50)</button>
+        <button class="seg-btn ${cardsSubtab === 'or' ? 'active' : ''}" data-csub="or">OR Cards (${CARDS.length})</button>
         <button class="seg-btn ${cardsSubtab === 'browse' ? 'active' : ''}" data-csub="browse">Deck Browser</button>
       </div>
     </div>
@@ -1253,8 +1331,11 @@ function renderReviewStage(host) {
     <div class="surface" style="padding:13px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
         <select id="or-domain-select" class="select-input" style="max-width:285px;min-height:38px;">
-          <option value="all" ${orFilterDomain === 'all' ? 'selected' : ''}>All 10 Domains (50 cards)</option>
-          ${DOMAINS.map((d) => `<option value="${d.id}" ${orFilterDomain === d.id ? 'selected' : ''}>${esc(d.short)} (5 cards)</option>`).join('')}
+          <option value="all" ${orFilterDomain === 'all' ? 'selected' : ''}>All 10 Domains (${CARDS.length} cards)</option>
+          ${DOMAINS.map((d) => {
+            const cnt = CARDS.filter((c) => c.domain === d.id).length;
+            return `<option value="${d.id}" ${orFilterDomain === d.id ? 'selected' : ''}>${esc(d.short)} (${cnt} cards)</option>`;
+          }).join('')}
         </select>
         <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--ink-secondary);cursor:pointer;">
           <input type="checkbox" id="or-due-only" ${orDueOnly ? 'checked' : ''}> Due &amp; New Only
@@ -1291,6 +1372,7 @@ function renderReviewStage(host) {
         struck: new Set(),
         ratedCount: 0,
         againCount: 0,
+        showVisualLabels: true,
         label: 'Extra Spaced Repetition Sprint'
       };
       renderCardsView();
@@ -1386,6 +1468,7 @@ function renderReviewStage(host) {
     const chosen = reviewSession.selectedChoice;
     const answered = chosen !== null;
     const suggested = answered ? (chosen === item.correctIndex ? 3 : 1) : 3;
+    const showLabels = answered && reviewSession.showVisualLabels !== false;
 
     host.innerHTML = `
       ${filterBarHTML}
@@ -1402,6 +1485,7 @@ function renderReviewStage(host) {
         <div class="vignette-meta">
           <div class="vignette-tags">
             <span class="tag tag-teal">${esc(dom?.short || item.domain)}</span>
+            ${item.visualCategory ? `<span class="tag tag-amber">${item.visualCategory === 'anatomy' ? 'Anatomy Plate' : 'Radiology Plate'}</span>` : ''}
             <span class="tag">${esc(item.subtopic)}</span>
             <span class="tag">${esc(item.level)}</span>
           </div>
@@ -1413,6 +1497,8 @@ function renderReviewStage(host) {
             ${item.vitals.map((v) => `<span class="vital-chip ${v.abnormal ? 'abnormal' : ''}">${esc(v.label)}</span>`).join('')}
           </div>
         ` : ''}
+
+        ${item.visualId ? renderVisualCardHTML(item.visualId, { showLabels, canToggleLabels: answered }) : ''}
 
         <div class="vignette-stem">
           ${esc(item.stem)}
@@ -1476,6 +1562,17 @@ function renderReviewStage(host) {
       </article>
     `;
 
+    if (item.visualId) {
+      bindVisualExhibits(host, {
+        showLabels,
+        canToggleLabels: answered,
+        onToggleLabels: (nextVal) => {
+          reviewSession.showVisualLabels = nextVal;
+          renderReviewStage(host);
+        }
+      });
+    }
+
     host.querySelector('#fc-bookmark')?.addEventListener('click', () => {
       toggleBookmark(state, item.id);
       renderCardsView();
@@ -1484,6 +1581,7 @@ function renderReviewStage(host) {
       btn.addEventListener('click', () => {
         reviewSession.selectedChoice = Number(btn.dataset.srsChoice);
         reviewSession.revealed = true;
+        reviewSession.showVisualLabels = true;
         renderReviewStage(host);
       });
     });
@@ -1519,7 +1617,6 @@ function applySRSGradeAndAdvance(grade, host) {
   const next = recordReview(state, item.id, grade);
   reviewSession.ratedCount += 1;
 
-  // If "Again", re-insert 3 slots later in the current session for immediate active reinforcement!
   if (grade === 1) {
     reviewSession.againCount += 1;
     const reinsertAt = Math.min(reviewSession.queue.length, reviewSession.index + 4);
@@ -1533,6 +1630,7 @@ function applySRSGradeAndAdvance(grade, host) {
   reviewSession.revealed = false;
   reviewSession.selectedChoice = null;
   reviewSession.struck = new Set();
+  reviewSession.showVisualLabels = true;
 
   updateGlobalChrome();
   renderReviewStage(host);
@@ -1540,11 +1638,17 @@ function applySRSGradeAndAdvance(grade, host) {
 }
 
 function renderDeckBrowser(host) {
+  const anatCount = QUESTIONS.filter((q) => q.visualCategory === 'anatomy').length;
+  const radCount = QUESTIONS.filter((q) => q.visualCategory === 'radiology').length;
+
   host.innerHTML = `
     <div class="browser-controls">
-      <input type="search" id="browse-search" class="text-input" placeholder="Search ABSITE topics (e.g., Parkland, Z0011, Hinchey, TEG, Whipple)..." value="${esc(browseQuery)}">
-      <select id="browse-filter" class="select-input" style="max-width:210px;">
+      <input type="search" id="browse-search" class="text-input" placeholder="Search ABSITE topics (e.g., Replaced RHA, Rigler, Swirl, Cantlie, Parkland)..." value="${esc(browseQuery)}">
+      <select id="browse-filter" class="select-input" style="max-width:235px;">
         <option value="all" ${browseFilter === 'all' ? 'selected' : ''}>All Items (${ALL_ITEMS.length})</option>
+        <option value="visual" ${browseFilter === 'visual' ? 'selected' : ''}>Visual Vignettes (${VISUAL_QUESTIONS.length})</option>
+        <option value="anatomy" ${browseFilter === 'anatomy' ? 'selected' : ''}>Anatomy Plates (${anatCount})</option>
+        <option value="radiology" ${browseFilter === 'radiology' ? 'selected' : ''}>Radiology Plates (${radCount})</option>
         <option value="due" ${browseFilter === 'due' ? 'selected' : ''}>Due Now</option>
         <option value="new" ${browseFilter === 'new' ? 'selected' : ''}>Unseen / New</option>
         <option value="learning" ${browseFilter === 'learning' ? 'selected' : ''}>Learning</option>
@@ -1561,6 +1665,9 @@ function renderDeckBrowser(host) {
     const qLower = browseQuery.trim().toLowerCase();
     const filtered = ALL_ITEMS.filter((it) => {
       const rec = state.srs[it.id];
+      if (browseFilter === 'visual' && !it.visualId) return false;
+      if (browseFilter === 'anatomy' && it.visualCategory !== 'anatomy') return false;
+      if (browseFilter === 'radiology' && it.visualCategory !== 'radiology') return false;
       if (browseFilter === 'due' && !isItemDue(state, it.id)) return false;
       if (browseFilter === 'new' && rec && rec.state !== 'new') return false;
       if (browseFilter === 'learning' && (!rec || rec.state !== 'learning')) return false;
@@ -1570,7 +1677,7 @@ function renderDeckBrowser(host) {
 
       if (qLower) {
         const hay = it.kind === 'question'
-          ? `${it.subtopic} ${it.stem} ${it.bottomLine} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase()
+          ? `${it.subtopic} ${it.stem} ${it.bottomLine} ${it.visualCategory || ''} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase()
           : `${it.tag} ${it.front} ${it.back} ${DOMAIN_MAP[it.domain]?.name}`.toLowerCase();
         if (!hay.includes(qLower)) return false;
       }
@@ -1598,12 +1705,19 @@ function renderDeckBrowser(host) {
                     : `<span class="tag tag-teal">Int ${formatInterval(rec.interval)}</span>`;
 
             const title = it.kind === 'question' ? it.subtopic : it.front;
+            const kindLabel = it.visualCategory === 'anatomy'
+              ? 'Anatomy Visual'
+              : it.visualCategory === 'radiology'
+                ? 'Radiology Visual'
+                : it.kind === 'question'
+                  ? 'Vignette Q'
+                  : 'OR Card';
             return `
               <div class="deck-item" data-open-item="${it.id}" role="button" tabindex="0">
                 <div style="min-width:0;">
                   <div class="deck-item-title">${esc(title)}</div>
                   <div class="deck-item-meta">
-                    <span>${it.kind === 'question' ? 'Vignette Q' : 'OR Card'}</span>
+                    <span>${kindLabel}</span>
                     <span>·</span>
                     <span>${esc(DOMAIN_MAP[it.domain]?.short)}</span>
                     ${rec && rec.attempts > 0 ? `<span>·</span><span class="mono">EF ${rec.easeFactor.toFixed(2)}</span>` : ''}
@@ -1980,6 +2094,55 @@ function closeInstallModal() {
   installModal.hidden = true;
 }
 
+function renderVisualLightbox() {
+  const plate = getVisualPlate(lightboxState.plateId);
+  if (!plate || !visualLightbox) return;
+  const titleEl = document.getElementById('lightbox-title');
+  const capEl = document.getElementById('lightbox-caption');
+  const stageEl = document.getElementById('lightbox-stage');
+  const lblBtn = document.getElementById('btn-lightbox-labels');
+
+  if (titleEl) titleEl.textContent = plate.modality;
+  if (capEl) capEl.textContent = plate.caption;
+  if (stageEl) stageEl.innerHTML = plate.render(lightboxState.showLabels);
+  if (lblBtn) {
+    lblBtn.hidden = !lightboxState.canToggleLabels;
+    lblBtn.textContent = lightboxState.showLabels ? 'Labels: On' : 'Labels: Off';
+    lblBtn.classList.toggle('active', lightboxState.showLabels);
+  }
+}
+
+function openVisualLightbox({ plateId, showLabels, canToggleLabels, onSyncLabels }) {
+  if (!getVisualPlate(plateId) || !visualLightbox) return;
+  lightboxState = { plateId, showLabels, canToggleLabels, onSyncLabels };
+  renderVisualLightbox();
+  visualLightbox.hidden = false;
+}
+
+function closeVisualLightbox() {
+  if (visualLightbox) visualLightbox.hidden = true;
+}
+
+function bindVisualExhibits(root, { showLabels, canToggleLabels, onToggleLabels }) {
+  root.querySelectorAll('[data-visual-toggle-labels]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof onToggleLabels === 'function') onToggleLabels(!showLabels);
+    });
+  });
+
+  root.querySelectorAll('[data-visual-zoom]').forEach((el) => {
+    el.addEventListener('click', () => {
+      openVisualLightbox({
+        plateId: el.dataset.visualZoom,
+        showLabels,
+        canToggleLabels,
+        onSyncLabels: onToggleLabels
+      });
+    });
+  });
+}
+
 function bindGlobalListeners() {
   // Navigation tabs (rail + mobile bottom bar)
   document.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -2002,6 +2165,21 @@ function bindGlobalListeners() {
   installModal?.addEventListener('click', (e) => {
     if (e.target === installModal) closeInstallModal();
   });
+
+  // Visual Lightbox modal triggers
+  document.getElementById('btn-close-lightbox')?.addEventListener('click', closeVisualLightbox);
+  visualLightbox?.addEventListener('click', (e) => {
+    if (e.target === visualLightbox) closeVisualLightbox();
+  });
+  document.getElementById('btn-lightbox-labels')?.addEventListener('click', () => {
+    if (!lightboxState.canToggleLabels) return;
+    lightboxState.showLabels = !lightboxState.showLabels;
+    renderVisualLightbox();
+    if (typeof lightboxState.onSyncLabels === 'function') {
+      lightboxState.onSyncLabels(lightboxState.showLabels);
+    }
+  });
+
   document.getElementById('btn-copy-pwa-url')?.addEventListener('click', async () => {
     const inp = document.getElementById('pwa-share-url');
     try {
@@ -2031,8 +2209,18 @@ function bindGlobalListeners() {
   window.addEventListener('offline', syncOnline);
   syncOnline();
 
-  // Keyboard shortcuts for fast desktop/iPad flashcard & SRS study (Space = reveal, 1-4 = SM-2 grade)
+  // Keyboard shortcuts (Escape closes modals; Space/1-4 for flashcards)
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (visualLightbox && !visualLightbox.hidden) {
+        closeVisualLightbox();
+        return;
+      }
+      if (installModal && !installModal.hidden) {
+        closeInstallModal();
+        return;
+      }
+    }
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (currentTab === 'cards' && cardsSubtab !== 'browse' && reviewSession) {
       const item = reviewSession.queue[reviewSession.index];

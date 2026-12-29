@@ -400,7 +400,7 @@ export const FLASHCARDS = [
     tag: 'Fluids / GI Losses',
     front: 'Which metabolic acid-base disorder results from: (1) High-output NG suction/pyloric obstruction, (2) Pancreatic/biliary fistula or severe diarrhea, and (3) Massive 0.9% NaCl resuscitation?',
     back: '1) Gastric/NG loss → Hypochloremic, hypokalemic METABOLIC ALKALOSIS (loss of HCl). 2) Pancreatic/biliary fistula, small bowel fistula, or diarrhea → Non-anion-gap (hyperchloremic) METABOLIC ACIDOSIS (loss of HCO3−; pancreatic juice has ~115 mEq/L HCO3−!). 3) Massive 0.9% Normal Saline (Cl− 154 mEq/L) → Hyperchloremic non-anion-gap METABOLIC ACIDOSIS!',
-    pearl: 'Remember Lactated Ringer (LR) contains Na 130, Cl 109, K 4, Ca 3, Lactate 28 (converted to HCO3− in the liver) — avoid LR ONLY in severe hyperkalemia? Actually modern data shows LR causes LESS acidosis and less K+ rise than NS, though avoid mixing LR with PRBCs in the same tubing because Ca2+ chelates citrate and causes clotting!'
+    pearl: 'Lactated Ringer (Na 130, Cl 109, K 4, Ca 3, Lactate 28) is balanced and causes less hyperchloremic acidosis than 0.9% NaCl — just avoid infusing LR through the SAME tubing as citrated PRBCs because its calcium chelates citrate and causes microclotting!'
   },
   {
     id: 'fc-pe-04',
@@ -417,5 +417,174 @@ export const FLASHCARDS = [
     front: 'How does Disease Prevalence affect Sensitivity, Specificity, Positive Predictive Value (PPV), and Negative Predictive Value (NPV)?',
     back: 'Sensitivity (TP / [TP+FN]) and Specificity (TN / [TN+FP]) are INTRINSIC test properties and DO NOT CHANGE with prevalence! PPV INCREASES as prevalence rises (fewer false positives relative to true positives); NPV DECREASES as prevalence rises (and rises when prevalence falls)!',
     pearl: 'SnNout = High Sensitivity rules OUT disease when Negative. SpPin = High Specificity rules IN disease when Positive. ROC curve plots Sensitivity (y-axis) vs 1 − Specificity (x-axis)!'
+  },
+
+  // =========================================================================
+  // 11. SURGICAL ANATOMY HIGH-YIELD FLASHCARDS (10)
+  // =========================================================================
+  {
+    id: 'fc-an-01',
+    domain: 'hpb',
+    tag: 'Anatomy / Pringle & Winslow',
+    front: 'What are the 4 exact anatomic borders of the Foramen of Winslow (Epiploic Foramen), and which 3 structures are occluded during a Pringle maneuver?',
+    back: 'Foramen of Winslow borders: ANTERIOR = Hepatoduodenal ligament (containing Portal Triad: CBD right-anterior, Hepatic Artery left-anterior, Portal Vein posterior!); POSTERIOR = IVC & right crus of diaphragm; SUPERIOR = Caudate lobe (Segment I); INFERIOR = 1st portion of duodenum. A Pringle maneuver clamps the hepatoduodenal ligament (Portal Vein + Hepatic Artery inflow; persistent dark bleeding despite Pringle = RETROHEPATIC IVC or HEPATIC VEIN injury!).',
+    pearl: 'If a Pringle maneuver slows liver bleeding significantly → Portal/arterial injury. If dark venous hemorrhage continues unabated despite Pringle → Retrohepatic IVC or Hepatic Vein avulsion!'
+  },
+  {
+    id: 'fc-an-02',
+    domain: 'hpb',
+    tag: 'Anatomy / Hepatic Arterial Variants',
+    front: 'Where do a Replaced Right Hepatic Artery and a Replaced Left Hepatic Artery arise from, and where does each travel surgically?',
+    back: 'Replaced RIGHT Hepatic Artery (~11–18%): Arises from the SMA, courses POSTERIOR/LATERAL to the portal vein and CBD (watch for it during Whipple uncinate dissection & cholecystectomy!). Replaced LEFT Hepatic Artery (~10–15%): Arises from the LEFT GASTRIC ARTERY, courses through the gastrohepatic ligament / pars flaccida (watch for it during hiatal hernia / fundoplication / gastrectomy!).',
+    pearl: 'Before dividing an aberrant left hepatic artery in the gastrohepatic ligament, ALWAYS test-clamp it and inspect the left lateral liver (Segments II/III) — if it turns dusky/ischemic, it is a REPLACED LHA and must be preserved!'
+  },
+  {
+    id: 'fc-an-03',
+    domain: 'alimentary',
+    tag: 'Anatomy / Vagus & Latarjet',
+    front: 'As the vagi pass through the esophageal hiatus, which trunk lies ANTERIOR vs POSTERIOR, and what is the "Crow’s Foot" of the Nerve of Latarjet?',
+    back: 'Mnemonic "LARP": LEFT vagus rotates ANTERIOR (gives off hepatic branch + anterior nerve of Latarjet); RIGHT vagus rotates POSTERIOR (gives off celiac branch + posterior nerve of Latarjet + criminal nerve of Grassi to fundus!). The "Crow’s foot" is the terminal antral/pyloric branching of the nerves of Latarjet ~5–7 cm proximal to the pylorus (preserved in Highly Selective Vagotomy so pyloroplasty is not needed!).',
+    pearl: 'Missing the posterior Criminal Nerve of Grassi is the classic ABSITE cause of recurrent peptic ulcer after vagotomy!'
+  },
+  {
+    id: 'fc-an-04',
+    domain: 'peds_thoracic',
+    tag: 'Anatomy / Thoracic Duct Course',
+    front: 'Describe the exact anatomic course of the Thoracic Duct from abdomen to neck, at what vertebral level it crosses midline, and which chest develops chylothorax if injured above vs below that level?',
+    back: 'Begins at cisterna chyli (L1–L2), enters thorax through aortic hiatus (T12) on the RIGHT of the aorta (between aorta & azygos vein), CROSSES from RIGHT to LEFT at T4–T5 (behind esophagus!), ascends on the LEFT of the esophagus, and empties into the LEFT jugulosubclavian venous angle (Pirogoff angle)! Injury BELOW T5 → RIGHT chylothorax; injury ABOVE T5 → LEFT chylothorax!',
+    pearl: 'Chylothorax fluid hallmarks: Milky white fluid, Triglycerides >110 mg/dL, chylomicrons positive, lymphocyte-predominant! Refractory high-output chylothorax (>1 L/day) → Mass ligation of thoracic duct right above the diaphragm via RIGHT thoracotomy/VATS (or IR lymphangiography + embolization)!'
+  },
+  {
+    id: 'fc-an-05',
+    domain: 'vascular',
+    tag: 'Anatomy / Artery of Adamkiewicz',
+    front: 'What is the Artery of Adamkiewicz, where does it most commonly originate, and what clinical syndrome results from injuring it during thoracic/TAAA repair?',
+    back: 'The great anterior radicular artery (arteria radicularis magna) supplying the anterior 2/3 of the thoracolumbar spinal cord. Originates on the LEFT side between T8 and L2 (~75% T9–T12) from a posterior intercostal/lumbar artery. Injury causes Anterior Spinal Cord Syndrome: bilateral lower extremity flaccid paralysis + loss of pain/temperature WITH PRESERVED proprioception & vibration (dorsal columns spared)!',
+    pearl: 'Spinal cord protection bundle during TEVAR / TAAA repair: Lumbar CSF drain (keep CSF pressure ≤10 mmHg), maintain MAP ≥80–90 mmHg, preserve left subclavian & internal iliac collaterals!'
+  },
+  {
+    id: 'fc-an-06',
+    domain: 'hernia',
+    tag: 'Anatomy / Corona Mortis',
+    front: 'What is the Corona Mortis ("Crown of Death"), where does it cross, and during which hernia repairs can injuring it cause severe retroperitoneal hemorrhage?',
+    back: 'An aberrant arterial or venous vascular anastomosis between the OBTURATOR vessels (internal iliac system) and the EXTERNAL ILIAC / INFERIOR EPIGASTRIC vessels, crossing directly over the superior pubic ramus / COOPER LIGAMENT (~20–30% of patients)! Watch for it when dissecting Cooper ligament during laparoscopic TEP/TAPP or open McVay femoral hernia repairs!',
+    pearl: 'Venous corona mortis is more common than arterial, and if avulsed it retracts deep into the pelvis behind the pubic ramus causing torrential pelvic bleeding!'
+  },
+  {
+    id: 'fc-an-07',
+    domain: 'trauma',
+    tag: 'Anatomy / Mattox vs Cattell-Braasch',
+    front: 'Contrast the Mattox maneuver vs the Cattell-Braasch maneuver: which side is mobilized and which major retroperitoneal vessels does each expose?',
+    back: 'MATTOX (Left-to-Right medial visceral rotation): Incise white line of Toldt on LEFT, reflect descending colon, spleen, pancreas tail, stomach (± left kidney) medially → exposes ENTIRE abdominal AORTA (supraceliac, celiac, SMA, left renal hilum, left iliac!). CATTELL-BRAASCH (Right-to-Left medial visceral rotation + Kocher): Reflect right colon, cecum, small bowel root, and duodenum medially → exposes INFRARENAL IVC, right renal hilum, SMV/SMA base, and infrarenal aorta!',
+    pearl: 'Remember: "Mattox = Left-to-Right = Aorta" | "Cattell-Braasch = Right-to-Left = IVC (+ Kocher exposes duodenum/pancreas head)!"'
+  },
+  {
+    id: 'fc-an-08',
+    domain: 'colorectal',
+    tag: 'Anatomy / Pelvic Autonomic Nerves',
+    front: 'During Total Mesorectal Excision (TME) for rectal cancer, contrast injury to the Superior Hypogastric Plexus (sympathetic) vs Pelvic Splanchnic Nerves (Nervi Erigentes, parasympathetic).',
+    back: 'Superior Hypogastric Plexus (Sympathetic, near aortic bifurcation & IMA origin / sacral promontory): Injury causes RETROGRADE EJACULATION / impaired bladder neck closure! Pelvic Splanchnic Nerves (Parasympathetic, S2–S4, anterolateral pelvic sidewalls near Denonvilliers fascia & lateral stalks): Injury causes ERECTILE DYSFUNCTION ("Point" = Parasympathetic!) and bladder detrusor atony/urinary retention!',
+    pearl: 'Mnemonic: "P = Parasympathetic = Point (erection, S2–S4 pelvic splanchnics); S = Sympathetic = Shoot (ejaculation, superior hypogastric plexus at IMA/promontory)!" Stay strictly inside the avascular holy plane of Heald to preserve both!'
+  },
+  {
+    id: 'fc-an-09',
+    domain: 'trauma',
+    tag: 'Anatomy / Left Renal Vein',
+    front: 'What is the anatomic relationship of the Left Renal Vein to the abdominal aorta, and if you MUST divide it for proximal aortic control, WHERE do you divide it and WHY?',
+    back: 'The Left Renal Vein crosses ANTERIOR to the abdominal aorta (just inferior to the SMA origin — where compression causes Nutcracker syndrome!). If division is needed during ruptured AAA or trauma aortic exposure, divide it as CLOSE TO THE IVC AS POSSIBLE (MEDIAL to the left gonadal and left adrenal veins!) so left kidney venous outflow continues smoothly via left adrenal, gonadal, and lumbar collaterals!',
+    pearl: 'Never divide the right renal vein (short, NO gonadal/adrenal collaterals → right kidney venous infarction!) — only the LEFT renal vein has collateral drainage!'
+  },
+  {
+    id: 'fc-an-10',
+    domain: 'hernia',
+    tag: 'Anatomy / Lumbar Triangles',
+    front: 'Compare the Superior Lumbar Triangle (Grynfeltt-Lesshaft) vs the Inferior Lumbar Triangle (Petit) — borders and which hernia is MORE common?',
+    back: 'GRYNFELTT (Superior — MORE COMMON!): Inverted triangle bounded by 12th rib (superior), Quadratus lumborum / erector spinae (medial), Internal oblique (lateral); floor = transversalis fascia/TA. PETIT (Inferior): Upright triangle bounded by Iliac crest (inferior), Latissimus dorsi (posterior/medial), External oblique (anterior/lateral); floor = internal oblique.',
+    pearl: 'Memory hook: "Grynfeltt is Greater (bigger, superior, more common)" — "Petit is Petite (smaller, inferior, rests on iliac crest)!"'
+  },
+
+  // =========================================================================
+  // 12. SURGICAL RADIOLOGY HIGH-YIELD FLASHCARDS (10)
+  // =========================================================================
+  {
+    id: 'fc-rad-01',
+    domain: 'alimentary',
+    tag: 'Radiology / Portal Venous Gas vs Pneumobilia',
+    front: 'On abdominal CT, how do you distinguish Hepatic Portal Venous Gas (HPVG) from Pneumobilia at a glance?',
+    back: 'PORTAL VENOUS GAS extends all the way to the PERIPHERY (<2 cm of the liver capsule, especially anterior left lobe) because portal blood flows centrifugally outward — classic sign of transmural bowel necrosis! PNEUMOBILIA stays CENTRAL near the porta hepatis because bile flows centripetally inward — classic after ERCP/sphincterotomy, bilioenteric anastomosis, or gallstone ileus!',
+    pearl: 'Peripheral liver air (<2 cm from capsule) = Portal Venous Gas (check bowel wall for pneumatosis & lactate!). Central hilar air = Pneumobilia!'
+  },
+  {
+    id: 'fc-rad-02',
+    domain: 'trauma',
+    tag: 'Radiology / Blunt Thoracic Aortic Injury',
+    front: 'Name the 5 classic CXR findings of Blunt Thoracic Aortic Injury (BTAI), the #1 anatomic site of rupture, and the initial bedside medical therapy BEFORE TEVAR.',
+    back: 'CXR signs: (1) Widened mediastinum (>8 cm on upright PA), (2) Loss of aortic knob contour, (3) Left apical pleural cap, (4) Deviation of NG tube/trachea to the RIGHT, (5) Depression of left mainstem bronchus >40° (plus 1st/2nd rib fractures). #1 site = AORTIC ISTHMUS just distal to left subclavian artery (at ligamentum arteriosum!). First step = Anti-impulse IV beta-blocker (esmolol: HR <80, SBP <100–120) → Urgent TEVAR for Grade II–IV!',
+    pearl: 'Remember BTAI CT Grading: Grade I (intimal tear) → Medical anti-impulse + repeat CTA; Grade II (intramural hematoma), Grade III (pseudoaneurysm), Grade IV (free rupture) → TEVAR!'
+  },
+  {
+    id: 'fc-rad-03',
+    domain: 'alimentary',
+    tag: 'Radiology / Supine Pneumoperitoneum Signs',
+    front: 'Name 3 classic signs of free pneumoperitoneum on a SUPINE abdominal radiograph (when an upright CXR or left lateral decubitus film cannot be taken).',
+    back: '1) Rigler Sign ("Double-Wall Sign"): Air outlining BOTH the luminal (inner) AND serosal (outer) walls of bowel loops! 2) Falciform Ligament Sign: Free anterior air sharply delineating the linear falciform ligament over the RUQ. 3) Football Sign (especially neonates): Large oval central collection of anterior free air bisected by the falciform ligament!',
+    pearl: 'Don’t confuse Rigler SIGN (double bowel wall = pneumoperitoneum!) with Rigler TRIAD (pneumobilia + SBO + ectopic gallstone = gallstone ileus)!'
+  },
+  {
+    id: 'fc-rad-04',
+    domain: 'hpb',
+    tag: 'Radiology / Liver MRI Triphasic Patterns',
+    front: 'Contrast the classic Triphasic CT/MRI enhancement patterns of: (1) Cavernous Hemangioma, (2) FNH, (3) Hepatic Adenoma, and (4) HCC.',
+    back: '1) Hemangioma: Peripheral nodular discontinuous arterial enhancement with progressive CENTRIPETAL fill-in on delayed phases. 2) FNH: Homogeneous arterial hyperenhancement + CENTRAL SCAR + RETAINS Eovist contrast on hepatobiliary phase (benign → observe!). 3) Adenoma: Arterial enhancement, NO central scar, DARK/WASHOUT on Eovist delayed phase (OCPs → resect ≥5 cm or any male!). 4) HCC (LI-RADS 5): Arterial hyperenhancement + PORTAL VENOUS WASHOUT + enhancing pseudocapsule in a cirrhotic liver!',
+    pearl: 'Never biopsy a classic cavernous hemangioma or LI-RADS 5 HCC — imaging is diagnostic and biopsy risks severe bleeding or needle-tract seeding!'
+  },
+  {
+    id: 'fc-rad-05',
+    domain: 'peds_thoracic',
+    tag: 'Radiology / Intussusception Imaging',
+    front: 'What is the diagnostic test of choice (and its classic sign) for pediatric ileocolic intussusception, what is the therapeutic sign on enema, and what are the absolute contraindications to pneumatic reduction?',
+    back: 'Diagnostic test of choice = Abdominal ULTRASOUND showing the "TARGET" or "DONUT" sign (concentric alternating echogenic/hypoechoic bowel rings in RLQ, >98% sensitive!). Therapeutic pneumatic air enema reduces the "claw/coiled-spring" defect until air freely refluxes into the terminal ileum. Absolute contraindications to enema = PERITONITIS, HEMODYNAMIC INSTABILITY, or PNEUMOPERITONEUM (go straight to OR)!',
+    pearl: 'In children >2–3 years old or with recurrent intussusception, suspect a pathologic lead point (Meckel diverticulum #1, Burkitt lymphoma, HSP, Peutz-Jeghers polyp)!'
+  },
+  {
+    id: 'fc-rad-06',
+    domain: 'endocrine',
+    tag: 'Radiology / Adrenal Washout & Hounsfield Units',
+    front: 'On CT/MRI of an adrenal incidentaloma, what non-contrast Hounsfield Unit (HU) cutoff and contrast washout thresholds identify a benign lipid-rich adenoma vs suspicious malignancy?',
+    back: 'Non-contrast CT ≤10 HU = Benign lipid-rich adenoma (~98% specificity!). If >10 HU → Dedicated adrenal-protocol washout CT (15-min delay): Absolute washout ≥60% OR Relative washout ≥40% = Benign lipid-poor adenoma! Washout <60% absolute / <40% relative (or size ≥4–6 cm, irregular borders, necrosis) = Suspicious for Adrenocortical Carcinoma (ACC), Pheochromocytoma, or Metastasis!',
+    pearl: 'Remember: On T2-weighted MRI, Pheochromocytoma glows brightly ("Lightbulb Sign")! Always rule out pheo biochemically BEFORE touching or biopsying any >10 HU adrenal lesion!'
+  },
+  {
+    id: 'fc-rad-07',
+    domain: 'colorectal',
+    tag: 'Radiology / Rectal MRI Staging (CRM & EMVI)',
+    front: 'What is the gold-standard imaging modality for local staging of rectal cancer (T/N stage & surgical margin), and what defines a threatened Circumferential Resection Margin (CRM)?',
+    back: 'Dedicated high-resolution PELVIC MRI is the gold standard for local rectal cancer staging (T3/T4 depth, mesorectal lymph nodes, extramural vascular invasion [EMVI], and mesorectal fascia). A threatened/involved CRM = Tumor or suspicious mesorectal lymph node/deposit within ≤1 mm of the mesorectal fascia — strongly mandating neoadjuvant chemoradiation / Total Neoadjuvant Therapy (TNT) before TME!',
+    pearl: 'Use Endorectal Ultrasound (ERUS) specifically when differentiating early cT1 vs cT2 tumors (deciding if transanal local excision is an option); Pelvic MRI is superior for T3/T4, CRM, and lateral pelvic nodes!'
+  },
+  {
+    id: 'fc-rad-08',
+    domain: 'vascular',
+    tag: 'Radiology / Carotid Duplex PSV Thresholds',
+    front: 'What Internal Carotid Artery Peak Systolic Velocity (PSV) threshold on Duplex Ultrasound corresponds to ≥70% ICA stenosis (NASCET criteria), and when is CTA/MRA indicated?',
+    back: 'SRU Consensus Duplex Criteria: <50% stenosis = PSV <125 cm/s | 50–69% stenosis = PSV 125–230 cm/s (ICA/CCA ratio 2.0–4.0) | ≥70% stenosis (to near-occlusion) = PSV >230 cm/s (ICA/CCA ratio >4.0, EDV >100 cm/s)! Obtain confirmatory CTA/MRA when duplex is equivocal, heavily calcified, shows suspected near-occlusion ("string sign"), or to map arch/intracranial anatomy for TCAR/stenting.',
+    pearl: 'Watch out for "False High PSV" on the contralateral ICA when one ICA is 100% occluded (compensatory hyperdynamic flow elevates velocity!).'
+  },
+  {
+    id: 'fc-rad-09',
+    domain: 'hpb',
+    tag: 'Radiology / MRCP vs ERCP & Mirizzi',
+    front: 'What is Mirizzi Syndrome, how is it recognized on MRCP/imaging, and why is recognizing it preoperatively critical before laparoscopic cholecystectomy?',
+    back: 'Mirizzi Syndrome = Extrinsic compression (Type I) or cholecystobiliary fistula erosion (Types II–IV) of the common hepatic duct by a large gallstone impacted in the gallbladder neck / Hartmann pouch! Imaging shows a large impacted infundibular stone + dilated intrahepatic/proximal CHD WITH a NORMAL-caliber distal CBD! Critical surgical trap: Severe obliteration of the hepatocystic triangle carries an extreme risk of catastrophic CBD transection — perform open/bailout subtotal cholecystectomy (± choledochoplasty or Roux-en-Y HJ for large fistulas) and rule out gallbladder cancer!',
+    pearl: 'Mirizzi = Impacted Hartmann pouch stone + dilated proximal CHD + NORMAL distal CBD! Always check CA 19-9 / biopsy wall because ~5–28% harbor occult gallbladder carcinoma!'
+  },
+  {
+    id: 'fc-rad-10',
+    domain: 'peds_thoracic',
+    tag: 'Radiology / Solitary Pulmonary Nodule (Fleischner)',
+    front: 'Which radiographic features of a Solitary Pulmonary Nodule (SPN) strongly suggest BENIGN vs MALIGNANT etiology, and what is the gold-standard FIRST step when a new SPN is found?',
+    back: 'FIRST step = ALWAYS compare with PRIOR CHEST IMAGING (a solid nodule unchanged in size for ≥2 years is benign and needs NO further workup!). Benign calcifications: Diffuse, Central, Laminar/concentric (granuloma), or "Popcorn" (hamartoma) — plus intralesional fat. Malignant features: Spiculated/corona radiata borders, upper lobe location, >8 mm solid growth, eccentric/stippled calcification, volume doubling time 30–400 days!',
+    pearl: 'Classic ABSITE Benign SPN Calcifications: "Popcorn" = Pulmonary Hamartoma; Central/Laminar/Diffuse = Benign Granuloma (Histoplasma/TB). Eccentric or Stippled = Suspicious for Lung Cancer!'
   }
 ];
+

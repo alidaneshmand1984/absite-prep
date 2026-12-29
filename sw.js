@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scalpeliq-absite-v1.0.1';
+const CACHE_NAME = 'scalpeliq-absite-v1.1.1';
 
 const CORE_ASSETS = [
   './',
@@ -8,6 +8,10 @@ const CORE_ASSETS = [
   './js/domains.js',
   './js/questions-part1.js',
   './js/questions-part2.js',
+  './js/questions-anatomy-radiology.js',
+  './js/visuals-anatomy.js',
+  './js/visuals-radiology.js',
+  './js/visuals.js',
   './js/flashcards.js',
   './js/sm2.js',
   './js/reminders.js',
